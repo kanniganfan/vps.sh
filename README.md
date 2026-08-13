@@ -8,13 +8,13 @@
 
 ```bash
 # 最简单: 一键安装
-curl -fsSL https://raw.githubusercontent.com/<USER>/<REPO>/main/vps.sh | bash
+curl -fsSL https://raw.githubusercontent.com/kanniganfan/vps.sh/main/vps.sh | bash
 
 # 带密码
-curl -fsSL https://raw.githubusercontent.com/<USER>/<REPO>/main/vps.sh | bash -s -- --password mypass
+curl -fsSL https://raw.githubusercontent.com/kanniganfan/vps.sh/main/vps.sh | bash -s -- --password mypass
 
 # 指定端口 / 指定隧道
-curl -fsSL https://raw.githubusercontent.com/<USER>/<REPO>/main/vps.sh | bash -s -- --port 2222 --tunnel bore
+curl -fsSL https://raw.githubusercontent.com/kanniganfan/vps.sh/main/vps.sh | bash -s -- --port 2222 --tunnel bore
 ```
 
 执行完成后会输出连接信息：主机、端口、用户名、私钥路径，以及可直接粘贴的 `~/.ssh/config` 片段。把私钥下载到本地，之后 `ssh vps-<user>` 即可登录，整个容器就像你自己的 VPS 一样用。
