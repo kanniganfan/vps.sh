@@ -8,7 +8,7 @@ capabilities:
   ssh:
     enabled: true
     users:
-      - username: admin
+      - username: 3dhki1tj3pl8_admin
         passwords:
           - type: plain
             password: vps-pass-2026
