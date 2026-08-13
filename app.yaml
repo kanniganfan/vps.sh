@@ -4,14 +4,13 @@ name: vps-shell
 description: 容器秒变 VPS - wasmer 原生 SSH 远程登录
 package: .
 
-# SSH 配置在部署成功后按 short-id 启用
-# capabilities:
-#   ssh:
-#     enabled: true
-#     users:
-#       - username: <SHORTID>_admin
-#         passwords:
-#           - type: plain
-#             password: vps-pass-2026
-#         authorized_keys:
-#           - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINaMXTBUeQZbBN7y+QkmEHV2aevnzOPQjqMGCW+a9WoB hermes-agent"
+capabilities:
+  ssh:
+    enabled: true
+    users:
+      - username: placeholder_admin
+        passwords:
+          - type: plain
+            password: vps-pass-2026
+        authorized_keys:
+          - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINaMXTBUeQZbBN7y+QkmEHV2aevnzOPQjqMGCW+a9WoB hermes-agent"
