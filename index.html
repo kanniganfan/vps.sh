@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vps.sh — 容器秒变 VPS</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background:#0f1117; color:#e6e6e6; min-height:100vh; }
+  .wrap { max-width:860px; margin:0 auto; padding:40px 20px 80px; }
+  .badge { display:inline-block; padding:4px 14px; border-radius:20px; font-size:13px; background:#16233a; color:#7cb8ff; border:1px solid #2a4a7a; }
+  .badge.on { background:#0f2a1c; color:#5ad48a; border-color:#1f5c38; }
+  h1 { font-size:28px; margin:16px 0 6px; }
+  .sub { color:#9aa4b2; font-size:14px; margin-bottom:28px; }
+  .card { background:#161a23; border:1px solid #262c3a; border-radius:12px; padding:24px; margin-bottom:18px; }
+  .card h2 { font-size:17px; margin-bottom:14px; color:#c8d0dd; }
+  .row { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px dashed #262c3a; flex-wrap:wrap; }
+  .row:last-child { border-bottom:none; }
+  .k { width:120px; color:#8b95a5; font-size:13px; flex-shrink:0; }
+  .v { font-family:Consolas, Menlo, monospace; color:#7ce3a1; word-break:break-all; }
+  .v.dim { color:#9aa4b2; }
+  input, button { padding:8px 12px; border-radius:8px; border:1px solid #2a3040; background:#1c212e; color:#e6e6e6; font-size:14px; }
+  input { width:260px; font-family:Consolas, Menlo, monospace; }
+  button { cursor:pointer; background:#1f5c38; border-color:#2a7a4a; color:#fff; transition:opacity .15s; }
+  button:hover { opacity:.85; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  pre { background:#0c0f16; border:1px solid #262c3a; border-radius:8px; padding:14px; overflow-x:auto; font-family:Consolas, Menlo, monospace; font-size:13px; line-height:1.7; margin-top:6px; color:#c8d0dd; }
+  pre .hl { color:#ffd479; }
+  .steps { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; }
+  .step { background:#161a23; border:1px solid #262c3a; border-radius:10px; padding:16px; }
+  .step b { display:block; margin-bottom:8px; color:#7cb8ff; font-size:15px; }
+  .step span { font-size:13px; color:#9aa4b2; line-height:1.6; }
+  .footer { margin-top:30px; text-align:center; color:#5a6474; font-size:12px; }
+  .link { color:#7cb8ff; text-decoration:none; }
+  .link:hover { text-decoration:underline; }
+  .ok { color:#5ad48a; }
+  .err { color:#ff7a7a; }
+  .hint { font-size:12px; color:#5a6474; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge on" id="statusBadge">● 已部署</span>
+  <h1>vps.sh — 容器秒变 VPS</h1>
+  <p class="sub">这个页面由 <a class="link" href="/vps.sh">vps.sh</a> 项目生成，部署后即可在浏览器里查看本容器的 SSH 连接信息。</p>
+
+  <div class="card">
+    <h2>连接信息</h2>
+    <div class="row"><span class="k">App 域名</span><span class="v" id="appHost">—</span></div>
+    <div class="row"><span class="k">SSH 主机</span><span class="v" id="sshHost">—</span></div>
+    <div class="row"><span class="k">SSH 用户名</span><span class="v" id="sshUser">—</span></div>
+    <div class="row"><span class="k">SSH 密码</span><span class="v" id="sshPass">vps-pass-2026</span></div>
+    <div class="row"><span class="k">公钥登录</span><span class="v">已配置（本机 id_ed25519）</span></div>
+    <div class="row">
+      <span class="k">short-id</span>
+      <input id="idInput" placeholder="粘贴 Unique URL 里的 id 后点生成" autocomplete="off">
+      <button id="genBtn">生成连接信息</button>
+    </div>
+    <pre id="sshCmd" style="display:none"></pre>
+    <div class="hint" id="hintText">提示：在 wasmer 控制台 app 页面的 <b>Unique URL</b>（形如 <span style="font-family:monospace">https://xxxxx.id.wasmer.app</span>）里能看到 short-id。填进去即可生成完整连接命令。</div>
+  </div>
+
+  <div class="card">
+    <h2>快速开始</h2>
+    <div class="steps">
+      <div class="step">
+        <b>1 · 获取 short-id</b>
+        <span>wasmer 控制台 → 你的 app → Unique URL（<span style="font-family:monospace">xxxxx.id.wasmer.app</span>）中间那段就是。</span>
+      </div>
+      <div class="step">
+        <b>2 · 生成连接命令</b>
+        <span>把 short-id 填到上方输入框，点「生成连接信息」，命令自动拼好并可复制。</span>
+      </div>
+      <div class="step">
+        <b>3 · 终端登录</b>
+        <span>在本地终端执行生成的 ssh 命令，即可远程操作这台容器，把它当 VPS 用。</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>仓库文件</h2>
+    <div class="row"><span class="k">一键脚本</span><a class="link" href="/vps.sh">/vps.sh</a></div>
+    <div class="row"><span class="k">使用文档</span><a class="link" href="/README.md">/README.md</a></div>
+  </div>
+
+  <div class="footer">
+    vps.sh · 在任意容器里运行 <span style="font-family:monospace;color:#7cb8ff">curl -fsSL https://raw.githubusercontent.com/kanniganfan/vps.sh/main/vps.sh | bash</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  var host = location.hostname || "";
+  document.getElementById("appHost").textContent = host || "—";
+  var appName = host.split(".")[0];
+  document.getElementById("sshHost").textContent = host || "—";
+
+  var idInput = document.getElementById("idInput");
+  var genBtn = document.getElementById("genBtn");
+  var cmdBox = document.getElementById("sshCmd");
+  var hint = document.getElementById("hintText");
+
+  function render(id) {
+    if (!id) return;
+    var user = id + "_admin";
+    document.getElementById("sshUser").textContent = user;
+    var cmd = "ssh " + user + "@" + (host || "<host>");
+    cmdBox.textContent =
+      "# SSH 直连（密钥）\nssh -i ~/.ssh/id_ed25519 " + user + "@" + host + "\n\n" +
+      "# SSH 直连（密码）\nssh " + user + "@" + host + "\n\n" +
+      "# 追加到 ~/.ssh/config 后直接: ssh vps\nHost vps\n  HostName " + host + "\n  Port 22\n  User " + user + "\n  StrictHostKeyChecking no";
+    cmdBox.style.display = "block";
+    hint.style.display = "none";
+    cmdBox.className = cmdBox.className.replace(/err/g, "");
+  }
+
+  genBtn.addEventListener("click", function () {
+    var id = idInput.value.trim().replace(/\.id\.wasmer\.app$/, "");
+    if (!/^[a-z0-9]{5,}$/i.test(id)) {
+      cmdBox.style.display = "block";
+      cmdBox.textContent = "short-id 格式不对，请从 Unique URL（https://xxxxx.id.wasmer.app）复制中间那串字母数字。";
+      cmdBox.className += " err";
+      return;
+    }
+    render(id);
+  });
+
+  var q = new URLSearchParams(location.search);
+  if (q.get("id")) {
+    idInput.value = q.get("id");
+    render(q.get("id"));
+  }
+})();
+</script>
+</body>
+</html>
